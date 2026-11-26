@@ -1,0 +1,41 @@
+QWidget {
+    background-color: #f4f6f9;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    color: #222222;
+}
+
+QDoubleSpinBox {
+    background-color: #ffffff;
+    border: 1px solid #b8c2cc;
+    border-radius: 4px;
+    padding: 4px 6px;
+}
+
+QDoubleSpinBox[readOnly="true"] {
+    background-color: #e2e6ea;
+    color: #333333;
+}
+
+QPushButton {
+    background-color: #e0e4e8;
+    border: 1px solid #aeb7c0;
+    border-radius: 5px;
+    padding: 6px 14px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #d3d9df;
+}
+
+QPushButton#start_button {
+    color: #1e7e34;
+    font-size: 15px;
+}
+
+QPushButton#start_button:checked {
+    background-color: #f8d7da;
+    color: #b21f2d;
+    border: 1px solid #dc3545;
+}
