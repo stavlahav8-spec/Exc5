@@ -12,8 +12,15 @@ class Body:
         self.temperature = float(temperature)
 
     def add_heat(self, heat):
-        pass
+        delta_t = heat / (self.mass * self.heat_capacity)
+        new_temperature = self.temperature + delta_t
+        if new_temperature < 0:
+            raise ValueError("Temperature cannot drop below 0")
+        self.temperature = new_temperature
+        return self.temperature
 
 
 if __name__ == "__main__":
     body = Body(100, 0.15, 200)
+    print(body.add_heat(20))
+    print(body.add_heat(-40))
