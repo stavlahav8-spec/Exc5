@@ -14,12 +14,14 @@ from PySide6.QtWidgets import (
 )
 
 from about_window import AboutWindow
+from GraphWindow import GraphWindow
 
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.setupUI()
+        self.graph_window = GraphWindow(self)
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer Simulation")
@@ -79,6 +81,7 @@ class HeatTransfer(QWidget):
         self.start_button.setCheckable(True)
 
         self.graphs_button = QPushButton("Graphs")
+        self.graphs_button.clicked.connect(self.show_graph_window)
         self.about_button = QPushButton("About")
         self.about_button.clicked.connect(self.show_about_window)
 
@@ -143,6 +146,9 @@ class HeatTransfer(QWidget):
     def show_about_window(self):
         about_window = AboutWindow(self)
         about_window.exec()
+
+    def show_graph_window(self):
+        self.graph_window.show()
 
     def left_temperature_changed(self, temp):
         self.left_temp_spin.setValue(temp)
