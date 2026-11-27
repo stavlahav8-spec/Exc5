@@ -134,6 +134,23 @@ class HeatTransfer(QWidget):
         main_layout.addLayout(right_layout)
         self.setLayout(main_layout)
 
+        self.left_slider.valueChanged.connect(self.left_temperature_changed)
+        self.right_slider.valueChanged.connect(self.right_temperature_changed)
+
+    def left_temperature_changed(self, temp):
+        self.left_temp_spin.setValue(temp)
+        red = int(temp * 255 / 200)
+        self.left_body_box.setStyleSheet(
+            f"background-color: rgb({red}, 0, 0); border-radius: 4px;"
+        )
+
+    def right_temperature_changed(self, temp):
+        self.right_temp_spin.setValue(temp)
+        red = int(temp * 255 / 200)
+        self.right_body_box.setStyleSheet(
+            f"background-color: rgb({red}, 0, 0); border-radius: 4px;"
+        )
+
     def _create_input_row(self, label_text, widget):
         row = QHBoxLayout()
         label = QLabel(label_text)
