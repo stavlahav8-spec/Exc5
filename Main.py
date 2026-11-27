@@ -1,5 +1,5 @@
 import sys
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -15,12 +15,23 @@ from PySide6.QtWidgets import (
 
 from about_window import AboutWindow
 from GraphWindow import GraphWindow
+from Body import Body
 
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.setupUI()
+        self.body1 = None
+        self.body2 = None
+        self.conductivity = 0.0
+        self.dt = 0.1
+        self.elapsed_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
         self.graph_window = GraphWindow(self)
 
     def setupUI(self):
@@ -79,6 +90,7 @@ class HeatTransfer(QWidget):
         self.start_button = QPushButton("Start")
         self.start_button.setObjectName("start_button")
         self.start_button.setCheckable(True)
+        self.start_button.toggled.connect(self.start_stop_button_method)
 
         self.graphs_button = QPushButton("Graphs")
         self.graphs_button.clicked.connect(self.show_graph_window)
@@ -163,6 +175,50 @@ class HeatTransfer(QWidget):
         self.right_body_box.setStyleSheet(
             f"background-color: rgb({red}, 0, 0); border-radius: 4px;"
         )
+
+    def start_stop_button_method(self, started):
+        if started:
+            self.start_button.setText("Stop")
+
+            self.body1 = Body(
+                self.left_mass_spin.value(),
+                self.left_hcap_spin.value(),
+                self.left_temp_spin.value(),
+            )
+            self.body2 = Body(
+                self.right_mass_spin.value(),
+                self.right_hcap_spin.value(),
+                self.right_temp_spin.value(),
+            )
+            self.conductivity = self.conductivity_spin.value()
+
+            self.elapsed_time = 0.0
+            self.time_history = [0.0]
+            self.body1_temp_history = [self.body1.temperature]
+            self.body2_temp_history = [self.body2.temperature]
+
+            self.timer.start(int(self.dt * 1000))
+        else:
+            self.start_button.setText("Start")
+            self.timer.stop()
+
+    def timer_method(self):
+        i1 = self.conductivity * (self.body2.temperature - self.body1.temperature)
+        dq1 = i1 * self.dt
+        dq2 = -dq1
+
+        new_t1 = self.body1.add_heat(dq1)
+        new_t2 = self.body2.add_heat(dq2)
+
+        self.elapsed_time += self.dt
+        self.time_history.append(self.elapsed_time)
+        self.body1_temp_history.append(new_t1)
+        self.body2_temp_history.append(new_t2)
+
+        self.left_slider.setValue(int(round(new_t1)))
+        self.right_slider.setValue(int(round(new_t2)))
+        self.left_temp_spin.setValue(new_t1)
+        self.right_temp_spin.setValue(new_t2)
 
     def _create_input_row(self, label_text, widget):
         row = QHBoxLayout()
