@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QSlider,
     QVBoxLayout,
     QWidget,
+    QMessageBox,
+    QCheckBox, 
 )
 
 from about_window import AboutWindow
@@ -92,6 +94,13 @@ class HeatTransfer(QWidget):
         self.start_button.setCheckable(True)
         self.start_button.toggled.connect(self.start_stop_button_method)
 
+        self.reset_button = QPushButton("Reset")
+        self.reset_button.clicked.connect(self.reset_simulation)
+
+        self.auto_stop_checkbox = QCheckBox("Auto-stop at equilibrium: On")
+        self.auto_stop_checkbox.setChecked(True)
+        self.auto_stop_checkbox.toggled.connect(self.auto_stop_checkbox_toggled)
+
         self.graphs_button = QPushButton("Graphs")
         self.graphs_button.clicked.connect(self.show_graph_window)
         self.about_button = QPushButton("About")
@@ -106,6 +115,8 @@ class HeatTransfer(QWidget):
         center_layout.addWidget(self.start_button)
         center_layout.addWidget(self.graphs_button)
         center_layout.addWidget(self.about_button)
+        center_layout.addWidget(self.reset_button)
+        center_layout.addWidget(self.auto_stop_checkbox)
 
         self.right_slider = QSlider(Qt.Orientation.Vertical)
         self.right_slider.setRange(0, 200)
@@ -161,6 +172,10 @@ class HeatTransfer(QWidget):
 
     def show_graph_window(self):
         self.graph_window.show()
+
+    def auto_stop_checkbox_toggled(self, enabled):
+        status = "On" if enabled else "Off"
+        self.auto_stop_checkbox.setText(f"Auto-stop at equilibrium: {status}")
 
     def left_temperature_changed(self, temp):
         self.left_temp_spin.setValue(temp)
@@ -219,6 +234,32 @@ class HeatTransfer(QWidget):
         self.right_slider.setValue(int(round(new_t2)))
         self.left_temp_spin.setValue(new_t1)
         self.right_temp_spin.setValue(new_t2)
+
+        if self.auto_stop_checkbox.isChecked() and abs(new_t1 - new_t2) < 0.1:
+            self.start_button.setChecked(False)
+            QMessageBox.information(
+                self,
+                "Equilibrium Reached",
+                f"Thermal equilibrium reached at {new_t1:.1f} °C after {self.elapsed_time:.1f} seconds.",
+            )
+
+    def reset_simulation(self):
+        self.timer.stop()
+        self.start_button.setChecked(False)
+        self.start_button.setText("Start")
+
+        self.left_slider.setValue(200)
+        self.right_slider.setValue(0)
+        self.left_mass_spin.setValue(10.00)
+        self.right_mass_spin.setValue(10.00)
+        self.left_hcap_spin.setValue(0.40)
+        self.right_hcap_spin.setValue(0.40)
+        self.conductivity_spin.setValue(1.00)
+
+        self.elapsed_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
 
     def _create_input_row(self, label_text, widget):
         row = QHBoxLayout()
