@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from about_window import AboutWindow
+
 
 class HeatTransfer(QWidget):
     def __init__(self):
@@ -78,6 +80,7 @@ class HeatTransfer(QWidget):
 
         self.graphs_button = QPushButton("Graphs")
         self.about_button = QPushButton("About")
+        self.about_button.clicked.connect(self.show_about_window)
 
         center_layout = QVBoxLayout()
         center_layout.addWidget(QLabel("Conductivity"), alignment=Qt.AlignmentFlag.AlignCenter)
@@ -136,6 +139,10 @@ class HeatTransfer(QWidget):
 
         self.left_slider.valueChanged.connect(self.left_temperature_changed)
         self.right_slider.valueChanged.connect(self.right_temperature_changed)
+
+    def show_about_window(self):
+        about_window = AboutWindow(self)
+        about_window.exec()
 
     def left_temperature_changed(self, temp):
         self.left_temp_spin.setValue(temp)
