@@ -1,0 +1,20 @@
+BONUS FEATURES
+
+1. Reset Button (Reset)
+   Added a reset button that restores all simulation parameters
+   (temperatures, masses, heat capacities, and conductivity) to their
+   initial defaults and clears the measurement history in one click.
+
+2. Automatic Equilibrium Stop (Auto-stop at equilibrium)
+   Added an option to automatically stop the simulation once the
+   temperature difference between the two bodies drops below 0.1 C,
+   including a toggle checkbox and a summary notification dialog.
+
+3. Material Presets (Material)
+   Added a material selection dropdown for each body (Copper, Iron,
+   Aluminum, Glass, and Water) that automatically populates the
+   corresponding specific heat capacity.
+
+4. Custom QSS Styling (style.qss)
+   Created an external stylesheet (style.qss) for consistent visual
+   styling across windows, input controls, and toggle buttons.

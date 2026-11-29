@@ -12,7 +12,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
     QMessageBox,
-    QCheckBox, 
+    QCheckBox,
+    QComboBox, 
 )
 
 from about_window import AboutWindow
@@ -23,6 +24,14 @@ from Body import Body
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
+        self.materials = {
+            "Custom": None,
+            "Copper": 385.0,
+            "Iron": 450.0,
+            "Aluminum": 900.0,
+            "Glass": 840.0,
+            "Water": 4184.0,
+        }
         self.setupUI()
         self.body1 = None
         self.body2 = None
@@ -73,11 +82,16 @@ class HeatTransfer(QWidget):
         self.left_hcap_spin.setSuffix(" J/kg°C")
         self.left_hcap_spin.setValue(0.40)
 
+        self.left_material_combo = QComboBox()
+        self.left_material_combo.addItems(self.materials.keys())
+        self.left_material_combo.currentTextChanged.connect(self.left_material_changed)
+
         left_layout = QVBoxLayout()
         left_layout.addLayout(left_visual_layout)
         left_layout.addLayout(self._create_input_row("Temp.", self.left_temp_spin))
         left_layout.addLayout(self._create_input_row("Mass", self.left_mass_spin))
         left_layout.addLayout(self._create_input_row("H. Cap.", self.left_hcap_spin))
+        left_layout.addLayout(self._create_input_row("Material", self.left_material_combo))
 
         self.conductivity_spin = QDoubleSpinBox()
         self.conductivity_spin.setRange(0.01, 10000.0)
@@ -151,11 +165,16 @@ class HeatTransfer(QWidget):
         self.right_hcap_spin.setSuffix(" J/kg°C")
         self.right_hcap_spin.setValue(0.40)
 
+        self.right_material_combo = QComboBox()
+        self.right_material_combo.addItems(self.materials.keys())
+        self.right_material_combo.currentTextChanged.connect(self.right_material_changed)
+
         right_layout = QVBoxLayout()
         right_layout.addLayout(right_visual_layout)
         right_layout.addLayout(self._create_input_row("Temp.", self.right_temp_spin))
         right_layout.addLayout(self._create_input_row("Mass", self.right_mass_spin))
         right_layout.addLayout(self._create_input_row("H. Cap.", self.right_hcap_spin))
+        right_layout.addLayout(self._create_input_row("Material", self.right_material_combo))
 
         main_layout = QHBoxLayout()
         main_layout.addLayout(left_layout)
@@ -176,6 +195,16 @@ class HeatTransfer(QWidget):
     def auto_stop_checkbox_toggled(self, enabled):
         status = "On" if enabled else "Off"
         self.auto_stop_checkbox.setText(f"Auto-stop at equilibrium: {status}")
+
+    def left_material_changed(self, material_name):
+        hcap = self.materials.get(material_name)
+        if hcap is not None:
+            self.left_hcap_spin.setValue(hcap)
+
+    def right_material_changed(self, material_name):
+        hcap = self.materials.get(material_name)
+        if hcap is not None:
+            self.right_hcap_spin.setValue(hcap)
 
     def left_temperature_changed(self, temp):
         self.left_temp_spin.setValue(temp)
@@ -248,6 +277,8 @@ class HeatTransfer(QWidget):
         self.start_button.setChecked(False)
         self.start_button.setText("Start")
 
+        self.left_material_combo.setCurrentText("Custom")
+        self.right_material_combo.setCurrentText("Custom")
         self.left_slider.setValue(200)
         self.right_slider.setValue(0)
         self.left_mass_spin.setValue(10.00)
